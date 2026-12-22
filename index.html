@@ -265,7 +265,7 @@
         </h1>
 
         <p class="text-base sm:text-lg font-medium text-neutral-700 max-w-xl leading-relaxed">
-          GuideMe connects students directly with trusted mentors for <strong>honest career advice</strong> and <strong>real emotional support</strong> — plus an interactive <strong>AI Career Roadmap Finder</strong> to explore creative paths after 10th &amp; 12th.
+          GuideMe connects students directly with trusted mentors for <strong>honest career advice</strong> and <strong>real emotional support</strong> — plus an interactive <strong>AI Career Roadmap Finder</strong> to explore creative paths after 10th & 12th.
         </p>
 
         <div class="flex flex-wrap gap-3 pt-1">
@@ -550,7 +550,7 @@
         <!-- Right Chat Window -->
         <section class="lg:col-span-8 brutal bg-white p-4 flex flex-col gap-3 min-h-[420px]">
           <div id="panelStudentHeader" class="brutal-sm bg-[#fffdf7] p-3 text-xs font-bold text-neutral-600">
-            Select a student from the queue to view their details &amp; chat.
+            Select a student from the queue to view their details & chat.
           </div>
 
           <div id="panelMessages" class="flex-1 overflow-y-auto space-y-2.5 p-2 bg-[#fffdf7] rounded-xl border-2 border-[#111] min-h-[240px] max-h-[48vh]"></div>
@@ -639,7 +639,7 @@
       </div>
 
       <div class="brutal-sm bg-[#8bd3ff]/35 p-4 space-y-1.5">
-        <h4 class="text-xs font-black uppercase tracking-wide">Next Steps &amp; Exams (India)</h4>
+        <h4 class="text-xs font-black uppercase tracking-wide">Next Steps & Exams (India)</h4>
         <p id="cdmSteps" class="text-sm font-medium leading-relaxed text-neutral-900"></p>
       </div>
 
@@ -702,7 +702,6 @@
       window.gmDb = db;
       window.gmFs = { collection, doc, setDoc, onSnapshot, addDoc, serverTimestamp };
       window.gmCloud = { enabled: true, mode: "🟢 Connected to Firebase Firestore (guideme-8709d)" };
-      // Start real-time cross-device sync listener once DOM & app functions are ready
       setTimeout(() => {
         if (typeof window.initFirestoreSync === 'function') window.initFirestoreSync();
       }, 0);
@@ -821,7 +820,6 @@
       if (bc) bc.postMessage({ type: 'update' });
     }
 
-    // Push a single chat session to Firestore so other devices receive it live
     async function syncSessionToCloud(sessionId) {
       if (!window.gmCloud?.enabled || !window.gmDb || !window.gmFs) return;
       const session = state.sessions[sessionId];
@@ -834,7 +832,6 @@
       }
     }
 
-    // Real-time listener for all student/mentor chat sessions across devices
     let unsubscribeSessions = null;
     window.initFirestoreSync = function () {
       if (!window.gmCloud?.enabled || !window.gmDb || !window.gmFs || unsubscribeSessions) return;
@@ -867,7 +864,6 @@
     };
     if (window.gmCloud?.enabled) window.initFirestoreSync();
 
-    // Close active modal on Escape key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
@@ -972,7 +968,6 @@
       const session = state.sessions[state.activeSessionId];
       if (!session) return;
 
-      // Update live status header as soon as the mentor joins or replies
       const statusEl = document.getElementById('sessionStatusText');
       if (statusEl) {
         const mentor = MENTORS.find(m => m.id === session.mentorId);
@@ -1109,7 +1104,7 @@
       if (header && s) {
         header.innerHTML = `
           <span class="font-black text-sm text-[#111]">${escapeHtml(s.student.name)}</span>
-          • Age ${escapeHtml(s.student.age)} • Class ${escapeHtml(s.student.studentClass)} • ${escapeHtml(s.student.gender)}
+          - Age ${escapeHtml(s.student.age)} • Class ${escapeHtml(s.student.studentClass)} • ${escapeHtml(s.student.gender)}
           <div class="mt-0.5 text-neutral-800">Topic: <strong>${escapeHtml(s.student.topic)}</strong></div>
         `;
       }
@@ -1172,24 +1167,34 @@
     }
 
     function normalizeCareer(item, stream, passion, hobby) {
+      const stepsRaw = item.steps || item.nextSteps;
+      const stepsText = Array.isArray(stepsRaw)
+        ? stepsRaw.join(' → ')
+        : (stepsRaw && stepsRaw.trim().length > 10)
+          ? stepsRaw.trim()
+          : `Explore beginner projects in Class 11–12 → Look into NID / UCEED / NIFT / FTII / CUET or strong self-taught portfolios → Ship your first creative project.`;
+
+      const fitRaw = (item.fit || item.whyItFits || item.tagline || '').trim();
+      const skillsRaw = Array.isArray(item.skills) && item.skills.length
+        ? item.skills
+        : (Array.isArray(item.keySkills) && item.keySkills.length
+          ? item.keySkills
+          : ['Creative Thinking', 'Portfolio Building', 'Storytelling', 'Digital Tools']);
+
       return {
         title: (item.title || 'Creative Path').trim(),
-        fit: (item.fit && item.fit.trim().length > 10)
-          ? item.fit.trim()
+        fit: fitRaw.length > 10
+          ? fitRaw
           : `Combining ${stream} with your love for ${passion} and ${hobby} gives you a rare creative perspective in this field.`,
-        skills: Array.isArray(item.skills) && item.skills.length
-          ? item.skills.slice(0, 4)
-          : ['Creative Thinking', 'Portfolio Building', 'Storytelling', 'Digital Tools'],
-        steps: (item.steps && item.steps.trim().length > 10)
-          ? item.steps.trim()
-          : `Explore beginner projects in Class 11–12 → Look into NID / UCEED / NIFT / FTII / CUET or strong self-taught portfolios → Ship your first creative project.`
+        skills: skillsRaw.slice(0, 4),
+        steps: stepsText
       };
     }
 
     async function fetchAICareerRecommendations(streamLabel, passion, hobby, excludeTitles = []) {
       const endpoint = '/api/career-ai';
+      const query = `Stream: ${streamLabel}. Passion: ${passion}. Hobby: ${hobby}.`;
 
-      // Retry with exponential backoff (1s, 2s, 4s) for transient throttling
       let lastError = null;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
@@ -1197,13 +1202,14 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              stream: streamLabel,
-              passion,
-              hobby,
-              excludeTitles
+              query,
+              exclude: excludeTitles
             })
           });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(errData?.error || `HTTP ${response.status}`);
+          }
           const data = await response.json();
           const parsed = data?.careers;
           if (!Array.isArray(parsed) || !parsed.length) throw new Error('Invalid AI list');
@@ -1277,6 +1283,7 @@
           state.careers = aiResults;
           badge.textContent = '✨ Powered by Gemini Creative AI';
         } catch (err) {
+          console.warn('Career AI fallback:', err);
           state.careers = CAREER_DB.map(c => normalizeCareer(c, stream, passion, hobby));
           badge.textContent = '⚡ Quick-Match Creative Map (Fallback)';
         } finally {
@@ -1311,11 +1318,11 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
     // ======================= UI & MODAL HELPERS =======================
@@ -1358,14 +1365,12 @@
       openModal('cloudStatusModal');
     }
 
-    // Allow clicking outside any modal card to close it
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) backdrop.classList.remove('active');
       });
     });
 
-    // Init
     renderMentors();
   </script>
 </body>
