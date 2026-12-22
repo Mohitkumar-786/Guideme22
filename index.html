@@ -742,7 +742,6 @@
       }
     ];
 
-    // Local Fallback DB for AI Career Path Finder (used when API key is blank or unavailable)
     const CAREER_DB = [
       {
         title: "Game Narrative Designer",
@@ -1172,7 +1171,7 @@
         ? stepsRaw.join(' → ')
         : (stepsRaw && stepsRaw.trim().length > 10)
           ? stepsRaw.trim()
-          : `Explore beginner projects in Class 11–12 → Look into NID / UCEED / NIFT / FTII / CUET or strong self-taught portfolios → Ship your first creative project.`;
+          : 'Explore beginner projects in Class 11–12 → Look into NID / UCEED / NIFT / FTII / CUET or strong self-taught portfolios → Ship your first creative project.';
 
       const fitRaw = (item.fit || item.whyItFits || item.tagline || '').trim();
       const skillsRaw = Array.isArray(item.skills) && item.skills.length
@@ -1370,6 +1369,25 @@
         if (e.target === backdrop) backdrop.classList.remove('active');
       });
     });
+
+    // Expose inline handlers explicitly on window so buttons never fail even under strict scoping
+    window.openCareerFinder = openCareerFinder;
+    window.openCloudStatusModal = openCloudStatusModal;
+    window.openMentorLogin = openMentorLogin;
+    window.openMentorPicker = openMentorPicker;
+    window.toggleMobileMenu = toggleMobileMenu;
+    window.closeAllOverlays = closeAllOverlays;
+    window.openUpdatingModal = openUpdatingModal;
+    window.leaveStudentSession = leaveStudentSession;
+    window.loadMoreCareers = loadMoreCareers;
+    window.toggleMentorOnline = toggleMentorOnline;
+    window.logoutMentorPanel = logoutMentorPanel;
+    window.mentorSendQuickReply = mentorSendQuickReply;
+    window.closeModal = closeModal;
+    window.openCareerDetail = openCareerDetail;
+    window.navigateCareerDetail = navigateCareerDetail;
+    window.selectMentorForChat = selectMentorForChat;
+    window.selectPanelStudent = selectPanelStudent;
 
     renderMentors();
   </script>
